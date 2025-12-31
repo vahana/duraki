@@ -1,3 +1,4 @@
+#!/usr/bin/env -S pipenv run python
 import pygame
 from game.game_state import GameState
 from game.ai import SimpleAI
