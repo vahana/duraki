@@ -6,7 +6,9 @@ from config import INITIAL_HAND_SIZE
 class GameState:
     def __init__(self):
         self.deck = Deck()
-        self.players = [HumanPlayer(), AIPlayer()]
+        self.players = [HumanPlayer(), AIPlayer(), AIPlayer()]
+        self.players[1].name = "AI 1"
+        self.players[2].name = "AI 2"
         self.attacker_idx = 0
         self.defender_idx = 1
         self.table = []
@@ -78,8 +80,8 @@ class GameState:
                 defender.add_cards(defense_card)
 
         self.table = []
-        self.attacker_idx = (self.attacker_idx + 1) % 2
-        self.defender_idx = (self.defender_idx + 1) % 2
+        self.attacker_idx = (self.attacker_idx + 1) % 3
+        self.defender_idx = (self.defender_idx + 1) % 3
         self.phase = 'attacking'
         self.message = f"{defender.name} takes the cards!"
 
@@ -94,18 +96,16 @@ class GameState:
         return True
 
     def refill_hands(self):
-        attacker = self.players[self.attacker_idx]
-        defender = self.players[self.defender_idx]
+        attacker_idx = self.attacker_idx
+        defender_idx = self.defender_idx
+        third_idx = (self.attacker_idx + 2) % 3
 
-        while len(attacker.hand) < INITIAL_HAND_SIZE and self.deck.cards_remaining() > 0:
-            card = self.deck.draw()
-            if card:
-                attacker.add_cards(card)
-
-        while len(defender.hand) < INITIAL_HAND_SIZE and self.deck.cards_remaining() > 0:
-            card = self.deck.draw()
-            if card:
-                defender.add_cards(card)
+        for idx in [attacker_idx, defender_idx, third_idx]:
+            player = self.players[idx]
+            while len(player.hand) < INITIAL_HAND_SIZE and self.deck.cards_remaining() > 0:
+                card = self.deck.draw()
+                if card:
+                    player.add_cards(card)
 
     def check_win_condition(self):
         if self.deck.cards_remaining() == 0:

@@ -15,19 +15,29 @@ class GameRenderer:
 
         self.card_sprites = []
 
-        self.draw_ai_hand(surface, game_state.players[1])
+        self.draw_ai1_hand(surface, game_state.players[1])
+        self.draw_ai2_hand(surface, game_state.players[2])
         self.draw_human_hand(surface, game_state.players[0])
         self.draw_table(surface, game_state)
         self.draw_deck(surface, game_state.deck)
         self.draw_buttons(surface, game_state)
         self.draw_info(surface, game_state)
 
-    def draw_ai_hand(self, surface, ai_player):
-        x_start = (SCREEN_WIDTH - (len(ai_player.hand) * (CARD_WIDTH + CARD_SPACING))) // 2
-        y = 20
+    def draw_ai1_hand(self, surface, ai_player):
+        x = 20
+        y_start = (SCREEN_HEIGHT - (len(ai_player.hand) * (CARD_HEIGHT + CARD_SPACING))) // 2
 
         for i, card in enumerate(ai_player.hand):
-            x = x_start + i * (CARD_WIDTH + CARD_SPACING)
+            y = y_start + i * (CARD_HEIGHT + CARD_SPACING)
+            sprite = CardSprite(card, x, y, face_up=False)
+            sprite.draw(surface)
+
+    def draw_ai2_hand(self, surface, ai_player):
+        x = SCREEN_WIDTH - CARD_WIDTH - 20
+        y_start = (SCREEN_HEIGHT - (len(ai_player.hand) * (CARD_HEIGHT + CARD_SPACING))) // 2
+
+        for i, card in enumerate(ai_player.hand):
+            y = y_start + i * (CARD_HEIGHT + CARD_SPACING)
             sprite = CardSprite(card, x, y, face_up=False)
             sprite.draw(surface)
 
@@ -59,16 +69,16 @@ class GameRenderer:
                 defense_sprite.draw(surface)
 
     def draw_deck(self, surface, deck):
-        x = SCREEN_WIDTH - CARD_WIDTH - 50
-        y = SCREEN_HEIGHT // 2 - CARD_HEIGHT // 2
+        x = SCREEN_WIDTH - CARD_WIDTH - 20
+        y = SCREEN_HEIGHT - CARD_HEIGHT - 20
 
         if deck.cards_remaining() > 0:
             sprite = CardSprite(deck.trump_card, x, y, face_up=True)
             sprite.draw(surface)
 
-            font = pygame.font.Font(None, 32)
+            font = pygame.font.SysFont('Arial', 20)
             count_text = font.render(f"Deck: {deck.cards_remaining()}", True, WHITE)
-            surface.blit(count_text, (x, y + CARD_HEIGHT + 10))
+            surface.blit(count_text, (x - 50, y))
 
     def draw_buttons(self, surface, game_state):
         defender = game_state.get_defender()
@@ -81,21 +91,23 @@ class GameRenderer:
         self.pass_button.draw(surface)
 
     def draw_info(self, surface, game_state):
-        font = pygame.font.SysFont('Arial', 28)
+        font = pygame.font.SysFont('Arial', 24)
 
         phase_text = f"Phase: {game_state.phase}"
         phase_surface = font.render(phase_text, True, WHITE)
-        surface.blit(phase_surface, (20, 200))
+        phase_rect = phase_surface.get_rect(center=(SCREEN_WIDTH // 2, 20))
+        surface.blit(phase_surface, phase_rect)
 
         attacker = game_state.get_attacker()
         defender = game_state.get_defender()
         info_text = f"Attacker: {attacker.name} | Defender: {defender.name}"
         info_surface = font.render(info_text, True, WHITE)
-        surface.blit(info_surface, (20, 235))
+        info_rect = info_surface.get_rect(center=(SCREEN_WIDTH // 2, 50))
+        surface.blit(info_surface, info_rect)
 
         if game_state.message:
             msg_surface = font.render(game_state.message, True, WHITE)
-            msg_rect = msg_surface.get_rect(center=(SCREEN_WIDTH // 2, 200))
+            msg_rect = msg_surface.get_rect(center=(SCREEN_WIDTH // 2, 80))
             surface.blit(msg_surface, msg_rect)
 
         if game_state.phase == 'game_over':

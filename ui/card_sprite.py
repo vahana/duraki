@@ -17,7 +17,7 @@ class CardSprite:
             if self.selected:
                 pygame.draw.rect(surface, YELLOW, self.rect, 4)
 
-            font = pygame.font.SysFont('Arial', 36)
+            font = pygame.font.SysFont('Arial', 28)
             rank_text = RANK_NAMES[self.card.rank]
             suit_symbol = SUIT_SYMBOLS[self.card.suit]
             color = SUIT_COLORS[self.card.suit]
